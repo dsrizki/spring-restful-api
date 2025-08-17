@@ -27,6 +27,7 @@ import rizki_ds.spring_restful_api.model.RegisterUserRequest;
 import rizki_ds.spring_restful_api.model.UpdateUserRequest;
 import rizki_ds.spring_restful_api.model.UserResponse;
 import rizki_ds.spring_restful_api.model.WebResponse;
+import rizki_ds.spring_restful_api.repository.ContactRepository;
 import rizki_ds.spring_restful_api.repository.UserRepository;
 import rizki_ds.spring_restful_api.security.BCrypt;
 
@@ -39,12 +40,16 @@ public class UserControllerTest {
 	
 	@Autowired
 	private UserRepository userRepository;
+
+	@Autowired
+	private ContactRepository contactRepository;
 	
 	@Autowired
 	private ObjectMapper objectMapper;
 	
 	@BeforeEach
 	void setUp() {
+		contactRepository.deleteAll();
 		userRepository.deleteAll();
 	}
 	
@@ -61,11 +66,10 @@ public class UserControllerTest {
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(objectMapper.writeValueAsString(request))
 		).andExpectAll(
-			status().isOk()
+			status().isCreated()
 		).andDo(result -> {
 			WebResponse<UserResponse> response = objectMapper.readValue(result.getResponse().getContentAsString(), new TypeReference<>() {});
-					
-//			assertEquals("OK", response.getData());			
+		
 			assertNotNull(response.getCode());
 			assertNotNull(response.getMessage());
 			assertNotNull(response.getData());
