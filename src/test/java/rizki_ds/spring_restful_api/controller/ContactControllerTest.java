@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigInteger;
+import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -361,6 +362,163 @@ public class ContactControllerTest {
 			
 			assertEquals(response.getCode(), HttpStatus.OK.value());
 			assertEquals(response.getMessage(), "Contact successfully deleted");
+		});
+	}
+	
+	@Test
+	void searchContactNotFound() throws Exception {
+		mockMvc.perform(
+			get("/api/contacts")
+			.accept(MediaType.APPLICATION_JSON)
+			.contentType(MediaType.APPLICATION_JSON)
+			.header("X-Api-Key", "test")
+		).andExpectAll(status().isOk()
+		).andDo(result -> {
+			WebResponse<List<ContactResponse>> response = objectMapper.readValue(result.getResponse().getContentAsString(), new TypeReference<WebResponse<List<ContactResponse>>>() {});
+			
+			assertNotNull(response.getCode());
+			assertNotNull(response.getMessage());
+			assertNotNull(response.getData());
+			assertNotNull(response.getPaging());
+			
+			assertEquals(response.getCode(), HttpStatus.OK.value());
+			assertEquals(response.getMessage(), "Contact successfully fetched");
+			assertEquals(response.getData().size(), 0);
+			assertEquals(response.getPaging().getCurrentPage(), 0);
+			assertEquals(response.getPaging().getTotalPage(), 0);
+			assertEquals(response.getPaging().getSize(), 10);
+		});
+	}
+	
+	@Test
+	void searchSuccess() throws Exception {
+		User user = userRepository.findById("test").orElseThrow();
+		
+		for (int i = 0; i < 100; i++) {
+			Contact contact = new Contact();
+			contact.setId(UUID.randomUUID().toString());
+			contact.setUser(user);
+			contact.setFirstName("John" + i);
+			contact.setLastName("Doe");
+			contact.setEmail("john@doe.com");
+			contact.setPhone("0812345678");
+			contactRepository.save(contact);
+		}
+
+		mockMvc.perform(
+			get("/api/contacts")
+			.queryParam("name", "John")
+			.accept(MediaType.APPLICATION_JSON)
+			.contentType(MediaType.APPLICATION_JSON)
+			.header("X-Api-Key", "test")
+		).andExpectAll(status().isOk()
+		).andDo(result -> {
+			WebResponse<List<ContactResponse>> response = objectMapper.readValue(result.getResponse().getContentAsString(), new TypeReference<WebResponse<List<ContactResponse>>>() {});
+			
+			assertNotNull(response.getCode());
+			assertNotNull(response.getMessage());
+			assertNotNull(response.getData());
+			assertNotNull(response.getPaging());
+			
+			assertEquals(response.getCode(), HttpStatus.OK.value());
+			assertEquals(response.getMessage(), "Contact successfully fetched");
+			assertEquals(response.getData().size(), 10);
+			assertEquals(response.getPaging().getCurrentPage(), 0);
+			assertEquals(response.getPaging().getTotalPage(), 10);
+			assertEquals(response.getPaging().getSize(), 10);
+		});
+		
+		mockMvc.perform(
+			get("/api/contacts")
+			.queryParam("name", "Doe")
+			.accept(MediaType.APPLICATION_JSON)
+			.contentType(MediaType.APPLICATION_JSON)
+			.header("X-Api-Key", "test")
+		).andExpectAll(status().isOk()
+		).andDo(result -> {
+			WebResponse<List<ContactResponse>> response = objectMapper.readValue(result.getResponse().getContentAsString(), new TypeReference<WebResponse<List<ContactResponse>>>() {});
+			
+			assertNotNull(response.getCode());
+			assertNotNull(response.getMessage());
+			assertNotNull(response.getData());
+			assertNotNull(response.getPaging());
+			
+			assertEquals(response.getCode(), HttpStatus.OK.value());
+			assertEquals(response.getMessage(), "Contact successfully fetched");
+			assertEquals(response.getData().size(), 10);
+			assertEquals(response.getPaging().getCurrentPage(), 0);
+			assertEquals(response.getPaging().getTotalPage(), 10);
+			assertEquals(response.getPaging().getSize(), 10);
+		});
+		
+		mockMvc.perform(
+			get("/api/contacts")
+			.queryParam("email", "@doe.com")
+			.accept(MediaType.APPLICATION_JSON)
+			.contentType(MediaType.APPLICATION_JSON)
+			.header("X-Api-Key", "test")
+		).andExpectAll(status().isOk()
+		).andDo(result -> {
+			WebResponse<List<ContactResponse>> response = objectMapper.readValue(result.getResponse().getContentAsString(), new TypeReference<WebResponse<List<ContactResponse>>>() {});
+			
+			assertNotNull(response.getCode());
+			assertNotNull(response.getMessage());
+			assertNotNull(response.getData());
+			assertNotNull(response.getPaging());
+			
+			assertEquals(response.getCode(), HttpStatus.OK.value());
+			assertEquals(response.getMessage(), "Contact successfully fetched");
+			assertEquals(response.getData().size(), 10);
+			assertEquals(response.getPaging().getCurrentPage(), 0);
+			assertEquals(response.getPaging().getTotalPage(), 10);
+			assertEquals(response.getPaging().getSize(), 10);
+		});
+		
+		mockMvc.perform(
+			get("/api/contacts")
+			.queryParam("phone", "123456")
+			.accept(MediaType.APPLICATION_JSON)
+			.contentType(MediaType.APPLICATION_JSON)
+			.header("X-Api-Key", "test")
+		).andExpectAll(status().isOk()
+		).andDo(result -> {
+			WebResponse<List<ContactResponse>> response = objectMapper.readValue(result.getResponse().getContentAsString(), new TypeReference<WebResponse<List<ContactResponse>>>() {});
+			
+			assertNotNull(response.getCode());
+			assertNotNull(response.getMessage());
+			assertNotNull(response.getData());
+			assertNotNull(response.getPaging());
+			
+			assertEquals(response.getCode(), HttpStatus.OK.value());
+			assertEquals(response.getMessage(), "Contact successfully fetched");
+			assertEquals(response.getData().size(), 10);
+			assertEquals(response.getPaging().getCurrentPage(), 0);
+			assertEquals(response.getPaging().getTotalPage(), 10);
+			assertEquals(response.getPaging().getSize(), 10);
+		});
+		
+		mockMvc.perform(
+			get("/api/contacts")
+			.queryParam("phone", "123456")
+			.queryParam("page", "1000")
+			.accept(MediaType.APPLICATION_JSON)
+			.contentType(MediaType.APPLICATION_JSON)
+			.header("X-Api-Key", "test")
+		).andExpectAll(status().isOk()
+		).andDo(result -> {
+			WebResponse<List<ContactResponse>> response = objectMapper.readValue(result.getResponse().getContentAsString(), new TypeReference<WebResponse<List<ContactResponse>>>() {});
+			
+			assertNotNull(response.getCode());
+			assertNotNull(response.getMessage());
+			assertNotNull(response.getData());
+			assertNotNull(response.getPaging());
+			
+			assertEquals(response.getCode(), HttpStatus.OK.value());
+			assertEquals(response.getMessage(), "Contact successfully fetched");
+			assertEquals(response.getData().size(), 0);
+			assertEquals(response.getPaging().getCurrentPage(), 1000);
+			assertEquals(response.getPaging().getTotalPage(), 10);
+			assertEquals(response.getPaging().getSize(), 10);
 		});
 	}
 }

@@ -1,17 +1,27 @@
 package rizki_ds.spring_restful_api.service;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import jakarta.persistence.criteria.Predicate;
 import rizki_ds.spring_restful_api.entity.Contact;
 import rizki_ds.spring_restful_api.entity.User;
 import rizki_ds.spring_restful_api.model.ContactResponse;
 import rizki_ds.spring_restful_api.model.CreateContactRequest;
+import rizki_ds.spring_restful_api.model.SearchContactRequest;
 import rizki_ds.spring_restful_api.model.UpdateContactRequest;
 import rizki_ds.spring_restful_api.repository.ContactRepository;
 
@@ -81,5 +91,46 @@ public class ContactService {
 			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Contact not found"));
 		
 		contactRepository.delete(contact);
+	}
+	
+	@Transactional(readOnly = true)
+	public Page<ContactResponse> search(User user, SearchContactRequest request) {
+		Specification<Contact> specification = (root, query, builder) -> {
+			List<Predicate> predicates = new ArrayList<>();
+
+			// user
+			predicates.add(builder.equal(root.get("user"), user));
+
+			// name
+			if (Objects.nonNull(request.getName())) {
+				predicates.add(builder.or(
+					builder.like(root.get("firstName"), "%" + request.getName() + "%"),
+					builder.like(root.get("lastName"), "%" + request.getName() + "%")
+				));
+			}
+			
+			// email
+			if (Objects.nonNull(request.getEmail())) {
+				predicates.add(builder.like(root.get("email"), "%" + request.getEmail() + "%"));
+			}
+			
+			// phone
+			if (Objects.nonNull(request.getPhone())) {
+				predicates.add(builder.like(root.get("phone"), "%" + request.getPhone() + "%"));
+			}
+			
+			return query.where(predicates.toArray(new Predicate[]{})).getRestriction();
+		};
+		
+		Pageable pageable = PageRequest.of(request.getPage(), request.getSize());
+		Page<Contact> contacts = contactRepository.findAll(specification, pageable);
+
+		List<ContactResponse> contactResponses = contacts
+			.getContent()
+			.stream()
+			.map(this::toContactResponse)
+			.toList();
+		
+		return new PageImpl<>(contactResponses, pageable, contacts.getTotalElements());
 	}
 }
