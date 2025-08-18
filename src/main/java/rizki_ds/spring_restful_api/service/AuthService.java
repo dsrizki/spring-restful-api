@@ -38,9 +38,9 @@ public class AuthService {
 			userRepository.save(user);
 			
 			return TokenResponse.builder()
-					.token(user.getToken())
-					.expiredAt(user.getTokenExpiredAt())
-					.build();
+				.token(user.getToken())
+				.expiredAt(user.getTokenExpiredAt())
+				.build();
 		} else {
 			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Username or password wrong");
 		}

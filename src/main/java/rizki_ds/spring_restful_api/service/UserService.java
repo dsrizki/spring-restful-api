@@ -32,7 +32,6 @@ public class UserService {
 	public UserResponse register(RegisterUserRequest request) {
 		validationService.validate(request);
 		
-		
 		if (userRepository.existsById(request.getUsername())) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Username already registered");
 		}
@@ -44,10 +43,14 @@ public class UserService {
 		
 		userRepository.save(user);
 		
-		return this.get(user);
+		return this.toUserResponse(user);
 	}
 	
 	public UserResponse get(User user) {
+		return this.toUserResponse(user);
+	}
+	
+	private UserResponse toUserResponse(User user) {
 		return UserResponse.builder()
 			.username(user.getUsername())
 			.name(user.getName())
@@ -68,6 +71,6 @@ public class UserService {
 		
 		userRepository.save(user);
 		
-		return this.get(user);
+		return this.toUserResponse(user);
 	}
 }
